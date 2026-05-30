@@ -1,0 +1,27 @@
+# Análisis de Arquitectura: Page Object Model (POM) para Automatización con Selenium
+
+Esta arquitectura está diseñada para separar la lógica de la interfaz de usuario (UI) de los scripts de prueba, facilitando el mantenimiento y la reutilización de código.
+
+## Estructura de Directorios
+
+1. **pages/**: Núcleo del patrón POM.
+   - `base_page.py`: Clase base que encapsula el WebDriver de Selenium y proporciona métodos genéricos (clics, esperas, entrada de texto) que serán heredados por todas las demás páginas.
+   - `login_page.py`: Representación específica de la página de inicio de sesión. Contiene los localizadores (IDs, XPaths, etc.) y los métodos que representan las acciones del usuario (ingresar credenciales, hacer clic en login).
+
+2. **tests/**: Scripts de ejecución de pruebas.
+   - `test_login.py`: Contiene los casos de prueba. No interactúa directamente con el WebDriver para buscar elementos, sino que utiliza los métodos definidos en `login_page.py` para realizar las acciones y verificar resultados.
+
+3. **config/**: Configuración externa.
+   - `config.yaml`: Almacena datos como la URL base, credenciales de prueba, tipo de navegador y tiempos de espera, evitando "hardcoding" en los scripts.
+
+4. **utils/**: Utilidades generales.
+   - `helpers.py`: Funciones reutilizables que no están ligadas a la UI, como manejo de fechas, generación de datos aleatorios o lectura de archivos externos.
+
+5. **Raíz del Proyecto**:
+   - `requirements.txt`: Lista las dependencias necesarias (selenium, pyyaml, etc.).
+   - `README.md`: Documentación del proyecto.
+
+## Ventajas de esta Implementación
+- **Mantenibilidad**: Si un elemento de la UI cambia, solo se actualiza en el archivo de la página correspondiente, no en todos los tests.
+- **Legibilidad**: Los tests se leen como una serie de acciones de negocio.
+- **Reutilización**: Los métodos de las páginas pueden ser usados en múltiples scripts de prueba.

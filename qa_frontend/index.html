@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Orchestrator - Celucentro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .console {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Consolas', monospace;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto py-10 px-4">
+        <header class="mb-10">
+            <h1 class="text-4xl font-bold text-blue-800">Panel de Automatización QA</h1>
+            <p class="text-gray-600">Orquestador de pruebas Selenium POM para Celucentro</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Selector de Pruebas -->
+            <div class="bg-white p-6 rounded-lg shadow-md col-span-1">
+                <h2 class="text-xl font-semibold mb-4 border-b pb-2">Configuración</h2>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Seleccionar Prueba</label>
+                    <select id="testSelector" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                        <option value="">Cargando pruebas...</option>
+                    </select>
+                </div>
+
+                <button id="runBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-200">
+                    Ejecutar Prueba
+                </button>
+            </div>
+
+            <!-- Consola de Resultados -->
+            <div class="bg-white p-6 rounded-lg shadow-md col-span-2">
+                <h2 class="text-xl font-semibold mb-4 border-b pb-2">Consola de Ejecución</h2>
+                <div id="console" class="console">
+                    Esperando ejecución...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8001';
+        const testSelector = document.getElementById('testSelector');
+        const runBtn = document.getElementById('runBtn');
+        const consoleDiv = document.getElementById('console');
+
+        // Cargar lista de pruebas al iniciar
+        async function loadTests() {
+            try {
+                const response = await fetch(`${API_URL}/tests`);
+                const data = await response.json();
+                testSelector.innerHTML = '';
+                data.tests.forEach(test => {
+                    const option = document.createElement('option');
+                    option.value = test;
+                    option.textContent = test;
+                    testSelector.appendChild(option);
+                });
+            } catch (error) {
+                consoleDiv.textContent = 'Error al conectar con el Backend QA: ' + error.message;
+            }
+        }
+
+        // Ejecutar prueba seleccionada
+        runBtn.addEventListener('click', async () => {
+            const testName = testSelector.value;
+            if (!testName) return;
+
+            runBtn.disabled = true;
+            runBtn.classList.add('opacity-50');
+            consoleDiv.textContent = `Iniciando ejecución de: ${testName}...\n`;
+
+            try {
+                const response = await fetch(`${API_URL}/run-test/${testName}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                consoleDiv.textContent += `\nESTADO: ${data.status.toUpperCase()}\n`;
+                consoleDiv.textContent += `\nSALIDA DEL SISTEMA:\n${data.stdout}`;
+                if (data.stderr) {
+                    consoleDiv.textContent += `\nERRORES:\n${data.stderr}`;
+                }
+            } catch (error) {
+                consoleDiv.textContent += '\nError durante la ejecución: ' + error.message;
+            } finally {
+                runBtn.disabled = false;
+                runBtn.classList.remove('opacity-50');
+            }
+        });
+
+        loadTests();
+    </script>
+</body>
+</html>

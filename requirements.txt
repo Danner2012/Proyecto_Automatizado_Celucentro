@@ -1,0 +1,7 @@
+selenium
+pytest
+webdriver-manager
+pyyaml
+fastapi
+uvicorn
+python-multipart

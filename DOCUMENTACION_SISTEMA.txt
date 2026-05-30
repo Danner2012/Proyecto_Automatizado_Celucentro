@@ -1,0 +1,69 @@
+# DOCUMENTACIÓN DEL SISTEMA DE AUTOMATIZACIÓN QA - CELUCENTRO
+
+## 1. DESCRIPCIÓN GENERAL
+Este sistema es una plataforma de orquestación de pruebas automatizadas diseñada específicamente para el proyecto Celucentro. Utiliza el patrón de diseño Page Object Model (POM) con Selenium para garantizar un mantenimiento sencillo y una ejecución robusta desde una interfaz web.
+
+---
+
+## 2. ARQUITECTURA DEL SISTEMA (Carpeta: Proyecto_AutomatizadoQA)
+
+### A. Selenium Core (Patrón POM)
+Ubicación: `selenium_core/`
+- **pages/**: Contiene la lógica de las páginas web.
+  - `base_page.py`: Métodos genéricos (clics, esperas, escritura).
+  - `login_page.py`: Selectores y acciones específicas del Login.
+- **tests/**: Scripts de prueba que ejecutan los escenarios.
+  - `conftest.py`: Configura el WebDriver de Chrome.
+  - `test_login_smoke.py`: Pruebas de humo iniciales.
+- **__init__.py**: Archivos necesarios para que Python reconozca la estructura como paquetes.
+
+### B. QA Backend (Orquestador)
+Ubicación: `qa_backend/`
+- Desarrollado en **FastAPI**.
+- **Función**: Actúa como puente. Recibe peticiones del frontend, busca los archivos de prueba en el disco y los ejecuta usando el comando `pytest` a través de subprocesos.
+- **Endpoint principal**: `POST /run-test/{test_name}`
+
+### C. QA Frontend (Panel de Control)
+Ubicación: `qa_frontend/`
+- Interfaz web moderna (HTML5 + Tailwind CSS).
+- **Función**: Permite al usuario seleccionar un test de una lista dinámica y ejecutarlo con un clic, mostrando los resultados en una consola en tiempo real.
+
+---
+
+## 3. FUNCIONAMIENTO TÉCNICO
+1. **Selección**: El Frontend pide al Backend la lista de archivos `.py` en la carpeta de tests.
+2. **Ejecución**: Al pulsar "Ejecutar", el Backend lanza una instancia de `pytest` usando el entorno virtual (`venv`).
+3. **Selenium**: El script de Selenium abre el navegador, navega a la URL configurada (Angular) y realiza las acciones definidas en las "Pages".
+4. **Reporte**: El Backend captura toda la salida de la consola de `pytest` (PASSED/FAILED) y la envía de vuelta al Frontend para mostrarla al usuario.
+
+---
+
+## 4. GUÍA DE INSTALACIÓN Y EJECUCIÓN
+
+### Requisitos:
+- Python 3.13+
+- Google Chrome instalado.
+
+### Pasos:
+1. **Activar Entorno Virtual**:
+   ```powershell
+   cd Proyecto_AutomatizadoQA
+   .\venv\Scripts\Activate.ps1
+   ```
+2. **Lanzar el Backend**:
+   ```powershell
+   python qa_backend\main.py
+   ```
+3. **Usar la Interfaz**:
+   Abrir `qa_frontend\index.html` en el navegador.
+
+---
+
+## 5. BENEFICIOS DEL MODELO IMPLEMENTADO
+- **Mantenibilidad**: Si un ID de la página cambia, solo se edita en `pages/`, no en todos los tests.
+- **Desacoplamiento**: El código de las pruebas es independiente de la aplicación principal.
+- **Accesibilidad**: Cualquier miembro del equipo puede ejecutar pruebas sin saber programar o usar la consola, gracias al panel web.
+
+---
+Generado el: 30 de Mayo de 2026
+Estado: Operacional - SUCCESS
